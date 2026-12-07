@@ -1,0 +1,8 @@
+{
+  "name": "deep-web-site-eg",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Deep Web Site EG - website, order form, admin panel",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.13" }
+}

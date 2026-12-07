@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="/logo.svg"><title>مثال متجر | Deep Web Site EG</title>
+<style>*{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:#05030d;color:#eef0ff;line-height:1.7;padding-bottom:90px}
+:root{--g:linear-gradient(135deg,#2f6bff,#8b3dff)}header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #241d4a;position:sticky;top:0;background:#05030de6;backdrop-filter:blur(10px);z-index:5}
+h1{font-size:1.4rem;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}button{font:inherit;cursor:pointer;border:0;color:#fff;background:var(--g);font-weight:700;border-radius:999px;padding:8px 18px}
+.grid{max-width:1000px;margin:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.c{background:#0d0a1f;border:1px solid #241d4a;border-radius:20px;padding:20px;text-align:center;animation:in .5s both;transition:.3s}.c:hover{transform:translateY(-8px);box-shadow:0 18px 50px #5a4bff44}@keyframes in{from{opacity:0;transform:translateY(24px)}}
+.e{font-size:3.4rem}.c h3{margin:4px 0}.pr{color:#8fb0ff;font-weight:800;margin-bottom:10px}
+#cart{position:fixed;inset:0 auto 0 0;width:min(340px,92vw);background:#0d0a1f;border-right:1px solid #241d4a;padding:20px;transform:translateX(-105%);transition:.4s;z-index:9;overflow:auto}#cart.open{transform:none}
+.r{display:flex;justify-content:space-between;border-bottom:1px solid #241d4a;padding:8px 0}.back{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;text-decoration:none;font-weight:800;padding:12px 28px;border-radius:999px;box-shadow:0 0 30px #8b3dff88;white-space:nowrap}</style></head><body>
+<header><h1>متجر ستايل</h1><button id="ob">🛒 السلة (<span id="n">0</span>)</button></header>
+<div class="grid" id="g"></div>
+<aside id="cart"><button id="cb">إغلاق</button><h3 style="margin:14px 0">سلتك</h3><div id="rows"></div><h3 id="tot" style="margin-top:14px"></h3><p style="color:#9aa0c8;font-size:.85rem">مثال تجريبي — مفيش دفع حقيقي.</p></aside>
+<a class="back" href="/#services">اطلب متجر زي دا لمشروعك</a>
+<script>
+const P=[['👟','حذاء رياضي',850],['🎧','سماعات',620],['⌚','ساعة ذكية',1400],['🎒','شنطة ظهر',480],['🕶️','نظارة شمس',350],['📱','جراب موبايل',120]];
+const $=s=>document.querySelector(s),C={};
+P.forEach(([e,n,p],i)=>{const d=document.createElement('div');d.className='c';d.style.animationDelay=i*.08+'s';
+const a=document.createElement('div');a.className='e';a.textContent=e;const h=document.createElement('h3');h.textContent=n;const q=document.createElement('div');q.className='pr';q.textContent=p+' ج';
+const b=document.createElement('button');b.textContent='أضف للسلة';b.onclick=()=>{C[i]=(C[i]||0)+1;draw()};d.append(a,h,q,b);$('#g').append(d)});
+function draw(){let n=0,t=0;$('#rows').textContent='';for(const i in C){n+=C[i];t+=C[i]*P[i][2];const r=document.createElement('div');r.className='r';r.textContent=`${P[i][0]} ${P[i][1]} × ${C[i]}`;const s=document.createElement('b');s.textContent=C[i]*P[i][2]+' ج';r.append(s);$('#rows').append(r)}
+$('#n').textContent=n;$('#tot').textContent=t?'الإجمالي: '+t+' ج':''}
+$('#ob').onclick=()=>$('#cart').classList.add('open');$('#cb').onclick=()=>$('#cart').classList.remove('open');
+</script></body></html>

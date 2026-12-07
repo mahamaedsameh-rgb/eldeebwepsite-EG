@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="/logo.svg"><title>مثال منيو | Deep Web Site EG</title>
+<style>*{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:#05030d;color:#eef0ff;line-height:1.7;padding-bottom:90px}
+:root{--g:linear-gradient(135deg,#2f6bff,#8b3dff)}header{text-align:center;padding:36px 16px 10px}h1{font-size:2rem;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:#9aa0c8}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px;position:sticky;top:0;background:#05030de6;backdrop-filter:blur(10px)}
+.tabs button{font:inherit;font-weight:700;color:#9aa0c8;background:#0d0a1f;border:1px solid #241d4a;border-radius:999px;padding:8px 20px;cursor:pointer;transition:.3s}.tabs .on{color:#fff;background:var(--g);border-color:0}
+.list{max-width:720px;margin:auto;padding:10px 16px;display:grid;gap:12px}.i{display:flex;gap:14px;align-items:center;background:#0d0a1f;border:1px solid #241d4a;border-radius:18px;padding:14px;animation:in .5s both;transition:.3s}.i:hover{transform:translateX(-6px);box-shadow:0 0 30px #5a4bff44}
+@keyframes in{from{opacity:0;transform:translateY(24px)}}.e{font-size:2.4rem;width:64px;height:64px;display:grid;place-items:center;background:#07050f;border-radius:16px}.t{flex:1}.t h3{font-size:1.05rem}.t p{color:#9aa0c8;font-size:.88rem}.p{font-weight:800;color:#8fb0ff;white-space:nowrap}
+.back{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;text-decoration:none;font-weight:800;padding:12px 28px;border-radius:999px;box-shadow:0 0 30px #8b3dff88}</style></head><body>
+<header><h1>كافيه الليل</h1><p>مثال لمنيو إلكتروني — الأسعار والأصناف تجريبية</p></header>
+<div class="tabs" id="tabs"></div><div class="list" id="list"></div><a class="back" href="/#services">اطلب منيو زي دا لمشروعك</a>
+<script>
+const M={'مشروبات ساخنة':[['☕','إسبريسو','شوت مركز','45'],['🍵','لاتيه','حليب وإسبريسو','65'],['🫖','شاي بالنعناع','طازج','35']],
+'مشروبات باردة':[['🧊','آيس كوفي','قهوة مثلجة','70'],['🍹','موهيتو','ليمون ونعناع','60'],['🥤','سموذي مانجو','مانجو طازجة','75']],
+'حلويات':[['🍰','تشيز كيك','صوص توت','90'],['🍫','براوني','شوكولاتة دافئة','80'],['🥐','كرواسون','زبدة فرنسي','55']]};
+const $=s=>document.querySelector(s);let cur=Object.keys(M)[0];
+function show(){$('#tabs').textContent='';Object.keys(M).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=k===cur?'on':'';b.onclick=()=>{cur=k;show()};$('#tabs').append(b)});
+$('#list').textContent='';M[cur].forEach(([e,n,d,p],i)=>{const r=document.createElement('div');r.className='i';r.style.animationDelay=i*.1+'s';
+const a=document.createElement('div');a.className='e';a.textContent=e;const t=document.createElement('div');t.className='t';const h=document.createElement('h3');h.textContent=n;const q=document.createElement('p');q.textContent=d;t.append(h,q);
+const c=document.createElement('div');c.className='p';c.textContent=p+' ج';r.append(a,t,c);$('#list').append(r)})}
+show();
+</script></body></html>

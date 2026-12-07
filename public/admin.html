@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="/logo.svg">
+<title>Admin | Deep Web Site EG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:#05030d;color:#eef0ff;padding:20px}
+.w{max-width:1000px;margin:auto}h1{background:linear-gradient(135deg,#2f6bff,#8b3dff);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.c{background:#0d0a1f;border:1px solid #241d4a;border-radius:16px;padding:18px;margin-bottom:18px}
+input,select,textarea,button{font:inherit;color:inherit;background:#07050f;border:1px solid #241d4a;border-radius:10px;padding:9px 12px}
+textarea{width:100%;min-height:220px;direction:ltr;font-family:monospace}
+button{cursor:pointer;background:linear-gradient(135deg,#2f6bff,#8b3dff);border:0;font-weight:700}
+button.g{background:#07050f;border:1px solid #241d4a}
+.o{border-top:1px solid #241d4a;padding:12px 0;display:grid;gap:4px}.o small{color:#9aa0c8}.o.n{border-inline-start:3px solid #8b3dff;padding-inline-start:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.st div{background:#07050f;border:1px solid #241d4a;border-radius:12px;padding:10px;text-align:center;color:#9aa0c8}.st b{display:block;font-size:1.5rem;color:#eef0ff}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.f label{display:grid;gap:4px;color:#9aa0c8;font-size:.9rem}.f input{direction:ltr;text-align:left}
+#app,#out{display:none}#e{color:#f87171}
+</style></head><body><div class="w">
+<div class="top"><h1>لوحة التحكم</h1><button class="g" id="out">تسجيل خروج</button></div>
+<div class="c" id="login"><input id="pw" type="password" placeholder="كلمة السر"> <button id="lg">دخول</button> <span id="e"></span></div>
+<div id="app">
+  <div class="c"><h3>الطلبات</h3>
+    <div class="st" id="st"></div>
+    <div class="row"><input id="q" placeholder="بحث بالاسم / الموبايل / التفاصيل"><select id="fs"></select><button class="g" id="ex">تصدير CSV</button></div>
+    <div id="list"></div></div>
+  <div class="c"><h3>بيانات التواصل (بتظهر في الموقع)</h3>
+    <div class="f" id="sf"></div>
+    <div class="row"><button id="ss">حفظ</button><span id="sn"></span></div></div>
+  <div class="c"><h3>CSS مخصص للموقع</h3><p style="color:#9aa0c8">أي كود هنا بيتطبق فوراً على الموقع كله.</p>
+    <textarea id="css" spellcheck="false" placeholder=":root{--blue:#00c8ff}"></textarea>
+    <div class="row"><button id="sv">حفظ</button><span id="sm"></span></div></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s),T={website:'موقع ويب',menu:'منيو',store:'متجر'},S={new:'جديد',in_progress:'قيد التنفيذ',done:'تم',cancelled:'ملغي'};
+const SF={whatsapp:'واتساب (رقم بكود الدولة: 201xxxxxxxxx)',phone:'موبايل',email:'إيميل',instagram:'رابط انستجرام (https://)',facebook:'رابط فيسبوك (https://)',tiktok:'رابط تيك توك (https://)'};
+const api=(u,m='GET',b)=>fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)});
+let ALL=[],ready=false;
+$('#fs').add(new Option('كل الحالات',''));for(const k in S)$('#fs').add(new Option(S[k],k));
+for(const k in SF){const l=document.createElement('label'),i=document.createElement('input');i.id='s_'+k;l.append(SF[k],i);$('#sf').append(l)}
+function render(){
+  const t=$('#q').value.trim().toLowerCase(),f=$('#fs').value,st=$('#st');st.textContent='';
+  const cnt={all:ALL.length};for(const k in S)cnt[k]=ALL.filter(o=>o.status===k).length;
+  [['all','الكل'],...Object.entries(S)].forEach(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=cnt[k];d.append(b,v);st.append(d)});
+  const L=$('#list');L.textContent='';
+  ALL.filter(o=>(!f||o.status===f)&&(!t||[o.name,o.phone,o.email,o.details].join(' ').toLowerCase().includes(t))).forEach(o=>{
+    const d=document.createElement('div');d.className='o'+(o.status==='new'?' n':'');
+    const h=document.createElement('b');h.textContent=`#${o.id} - ${T[o.type]} - ${o.name}`;
+    const s=document.createElement('small');s.textContent=`${o.phone} | ${o.email||'-'} | ${o.created_at} UTC`;
+    const p=document.createElement('div');p.textContent=o.details||'';
+    const row=document.createElement('div');row.className='row';
+    const sel=document.createElement('select');
+    for(const k in S){const op=new Option(S[k],k);op.selected=k===o.status;sel.add(op)}
+    sel.onchange=async()=>{await api('/api/admin/orders/'+o.id,'PATCH',{status:sel.value});o.status=sel.value;render()};
+    const wa=document.createElement('a');wa.textContent='واتساب';wa.target='_blank';wa.rel='noopener';wa.style.color='#9aa0c8';
+    wa.href='https://wa.me/'+o.phone.replace(/\D/g,'');
+    const del=document.createElement('button');del.textContent='حذف';
+    del.onclick=async()=>{if(confirm('حذف الطلب؟')){await api('/api/admin/orders/'+o.id,'DELETE');loadOrders()}};
+    row.append(sel,wa,del);d.append(h,s,p,row);L.append(d);
+  });
+}
+async function loadOrders(){
+  const r=await api('/api/admin/orders');if(!r.ok)return false;
+  $('#login').style.display='none';$('#app').style.display='block';$('#out').style.display='inline-block';
+  ALL=await r.json();render();return true;
+}
+async function load(){
+  if(!await loadOrders())return;
+  if(ready)return;ready=true;
+  $('#css').value=(await(await api('/api/admin/css')).json()).css;
+  const s=await(await api('/api/admin/settings')).json();for(const k in SF)$('#s_'+k).value=s[k]||'';
+}
+$('#lg').onclick=async()=>{const r=await api('/api/admin/login','POST',{password:$('#pw').value});r.ok?load():$('#e').textContent=r.status===429?'محاولات كتير، استنى شوية':'كلمة السر غلط'};
+$('#pw').onkeydown=e=>e.key==='Enter'&&$('#lg').click();
+$('#out').onclick=async()=>{await api('/api/admin/logout','POST');location.reload()};
+$('#sv').onclick=async()=>{await api('/api/admin/css','PUT',{css:$('#css').value});$('#sm').textContent='تم الحفظ ✓'};
+$('#ss').onclick=async()=>{const b={};for(const k in SF)b[k]=$('#s_'+k).value;
+  const r=await api('/api/admin/settings','PUT',b);if(r.ok){const s=await r.json();for(const k in SF)$('#s_'+k).value=s[k];$('#sn').textContent='تم الحفظ ✓ (الحقول الغلط اتفضّت)'}};
+$('#q').oninput=render;$('#fs').onchange=render;
+$('#ex').onclick=()=>{
+  const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const rows=[['id','type','name','phone','email','details','status','created_at'],...ALL.map(o=>[o.id,o.type,o.name,o.phone,o.email,o.details,o.status,o.created_at])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));
+  a.download='orders.csv';a.click();
+};
+setInterval(()=>{if(ready&&!document.hidden)loadOrders()},60000);
+load();
+</script></body></html>

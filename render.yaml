@@ -1,0 +1,23 @@
+# Render Blueprint: New -> Blueprint -> pick this repo. Needs a paid plan because of the persistent disk.
+services:
+  - type: web
+    name: deep-web-site-eg
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /var/data
+      - key: SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false   # Render will ask you for it
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
